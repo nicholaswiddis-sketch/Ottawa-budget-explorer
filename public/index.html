@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ottawa Budget Explorer | Where Does Your Money Go?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 3rem 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #7F8C8D;
+        }
+
+        .progress-container {
+            max-width: 800px;
+            margin: 0 auto 3rem;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-label {
+            flex: 1;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #BDC3C7;
+            transition: color 0.3s;
+        }
+
+        .progress-label.active {
+            color: #667eea;
+        }
+
+        .progress-label.completed {
+            color: #27AE60;
+        }
+
+        .progress-bars {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+
+        .progress-bar.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+
+        .step-content {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 2rem;
+            color: #2C3E50;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7F8C8D;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #34495E;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .range-value {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2C3E50;
+            margin-top: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .option-button {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #E0E0E0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7F8C8D;
+            transition: all 0.3s;
+        }
+
+        .option-button.selected {
+            border-color: #3498DB;
+            background: #EBF5FB;
+            color: #3498DB;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: #E0E0E0;
+            color: #2C3E50;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .contribution-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 3rem;
+            border-radius: 16px;
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .contribution-amount {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .breakdown-card {
+            background: white;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .breakdown-card:hover {
+            transform: translateX(8px);
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .category-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-emoji {
+            font-size: 2rem;
+        }
+
+        .category-amount {
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .usage-card {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .subsidy-badge {
+            background: #27AE60;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .impact-box {
+            background: #F8F9FA;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #2C3E50;
+            margin-top: 1rem;
+        }
+
+        .tax-impact-display {
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .info-box {
+            background: #F8F9FA;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-back {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1.5rem 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .contribution-amount {
+                font-size: 2.5rem;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Ottawa Budget Explorer</h1>
+            <p>Where does your money go? • Où va votre argent?</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-labels">
+                <div class="progress-label" data-step="1">Profile</div>
+                <div class="progress-label" data-step="2">Contribution</div>
+                <div class="progress-label" data-step="3">Breakdown</div>
+                <div class="progress-label" data-step="4">Usage</div>
+                <div class="progress-label" data-step="5">Trade-offs</div>
+            </div>
+            <div class="progress-bars">
+                <div class="progress-bar" data-step="1"></div>
+                <div class="progress-bar" data-step="2"></div>
+                <div class="progress-bar" data-step="3"></div>
+                <div class="progress-bar" data-step="4"></div>
+                <div class="progress-bar" data-step="5"></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Step 1: Profile -->
+            <div class="step-content active" id="step1">
+                <h2>Quick Profile</h2>
+                <p class="subtitle">Tell us a bit about yourself to personalize your budget breakdown</p>
+
+                <div class="form-group">
+                    <label>Neighborhood or Postal Code</label>
+                    <input type="text" id="neighborhood" placeholder="e.g., Centretown, K1R 7X7">
+                </div>
+
+                <div class="form-group">
+                    <label>Do you own or rent?</label>
+                    <div class="button-group">
+                        <button class="option-button selected" data-option="housing" data-value="own">Own</button>
+                        <button class="option-button" data-option="housing" data-value="rent">Rent</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="propertyLabel">Approximate Property Value</label>
+                    <input type="range" id="propertyValue" min="200000" max="1500000" step="50000" value="500000">
+                    <div class="range-value" id="propertyValueDisplay">$500,000</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Household Size</label>
+                    <input type="number" id="householdSize" min="1" max="10" value="2">
+                </div>
+
+                <div class="form-group">
+                    <label>Household Composition</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="hasKids">
+                            <span>Kids in school/programs</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="hasSeniors">
+                            <span>Seniors (65+)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Primary Transportation</label>
+                    <div class="grid-2">
+                        <button class="option-button selected" data-option="transport" data-value="drive">🚗 Drive</button>
+                        <button class="option-button" data-option="transport" data-value="transit">🚌 Transit</button>
+                        <button class="option-button" data-option="transport" data-value="bike">🚴 Bike</button>
+                        <button class="option-button" data-option="transport" data-value="walk">🚶 Walk</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Services You Use Regularly</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="usesLibrary">
+                            <span>📚 Ottawa Public Library</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="usesRecCenter">
+                            <span>🏊 Recreation Centers</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="usesParks" checked>
+                            <span>🌳 Parks & Trails</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="goToStep(2)">Calculate My Contribution →</button>
+            </div>
+
+            <!-- Step 2: Contribution -->
+            <div class="step-content" id="step2">
+                <h2>Your Contribution</h2>
+                
+                <div class="contribution-display">
+                    <div style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 1rem;">
+                        You contribute approximately
+                    </div>
+                    <div class="contribution-amount" id="totalContribution">$0</div>
+                    <div style="font-size: 1.1rem; opacity: 0.9;">
+                        per year to Ottawa's budget
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3 style="font-size: 1.2rem; color: #2C3E50; margin-bottom: 1rem;">How we calculated this:</h3>
+                    <div id="contributionBreakdown"></div>
+                </div>
+
+                <button class="btn-primary" onclick="goToStep(3)">See Where Your Money Goes →</button>
+            </div>
+
+            <!-- Step 3: Breakdown -->
+            <div class="step-content" id="step3">
+                <h2>Where Your Money Goes</h2>
+                <p class="subtitle">Your contribution is distributed across major city services</p>
+                <div id="budgetBreakdown"></div>
+                <button class="btn-primary" onclick="goToStep(4)">See What You Actually Use →</button>
+            </div>
+
+            <!-- Step 4: Usage -->
+            <div class="step-content" id="step4">
+                <h2>What You Actually Use</h2>
+                <div id="usageDisplay"></div>
+                <button class="btn-primary" onclick="goToStep(5)">Explore Trade-Offs →</button>
+            </div>
+
+            <!-- Step 5: Trade-offs -->
+            <div class="step-content" id="step5">
+                <h2>Budget Trade-Off Explorer</h2>
+                <p class="subtitle">Adjust spending to see how it affects your taxes and city services</p>
+                
+                <div class="tax-impact-display" id="taxImpactDisplay"></div>
+                
+                <div id="budgetSliders"></div>
+
+                <div class="info-box" style="margin-top: 2rem;">
+                    <h3 style="font-size: 1.2rem; color: #2C3E50; margin-bottom: 1rem;">💡 Understanding the Trade-offs</h3>
+                    <ul style="color: #7F8C8D; line-height: 1.8; padding-left: 1.5rem;">
+                        <li>Every dollar added to one service either increases taxes or must be cut from another service</li>
+                        <li>Many services are mandated by law (police, fire, infrastructure) and can't be eliminated</li>
+                        <li>Service cuts often have long-term costs (deferred maintenance, reduced safety)</li>
+                        <li>Provincial and federal transfers partially fund some services, limiting local control</li>
+                    </ul>
+                </div>
+
+                <button class="btn-secondary" onclick="resetBudget()">Reset Budget to Current</button>
+            </div>
+        </div>
+
+        <div class="back-button" id="backButton" style="display: none;">
+            <button class="btn-back" onclick="goBack()">← Back</button>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentStep = 1;
+        let profile = {
+            neighborhood: '',
+            housing: 'own',
+            propertyValue: 500000,
+            householdSize: 2,
+            hasKids: false,
+            hasSeniors: false,
+            transport: 'drive',
+            usesLibrary: false,
+            usesRecCenter: false,
+            usesParks: true
+        };
+
+        const budgetCategories = [
+            { 
+                name: 'Public Safety', 
+                emoji: '🚔🚒',
+                amount: 620,
+                color: '#FF6B6B',
+                services: ['Police patrols', 'Fire response', 'Emergency services', '911 dispatch'],
+                impact: {
+                    high: 'Response times increase by 25%, 200 fewer officers',
+                    low: 'Enhanced community policing, faster response times'
+                }
+            },
+            { 
+                name: 'Transportation', 
+                emoji: '🚌🛣️',
+                amount: 1100,
+                color: '#4ECDC4',
+                services: ['OC Transpo buses/trains', 'Road maintenance', 'Snow removal', 'Traffic lights'],
+                impact: {
+                    high: 'Reduced bus frequency, pothole delays, slower snow clearing',
+                    low: 'More frequent buses, better roads, faster snow removal'
+                }
+            },
+            { 
+                name: 'Community Services', 
+                emoji: '🎭📚',
+                amount: 595,
+                color: '#95E1D3',
+                services: ['Libraries', 'Recreation programs', 'Community centers', 'Social housing'],
+                impact: {
+                    high: 'Fewer programs, shorter library hours, reduced subsidies',
+                    low: 'More programs, extended hours, better facilities'
+                }
+            },
+            { 
+                name: 'Infrastructure', 
+                emoji: '💧🏗️',
+                amount: 290,
+                color: '#F38181',
+                services: ['Water/wastewater', 'Building permits', 'Urban planning', 'Waste collection'],
+                impact: {
+                    high: 'Aging infrastructure, slower permit processing',
+                    low: 'Modernized systems, efficient development approvals'
+                }
+            },
+            { 
+                name: 'City Operations', 
+                emoji: '🏛️',
+                amount: 195,
+                color: '#AA96DA',
+                services: ['City council', 'Administration', 'By-law enforcement', 'Elections'],
+                impact: {
+                    high: 'Slower service delivery, reduced oversight',
+                    low: 'Efficient operations, better transparency'
+                }
+            },
+            { 
+                name: 'Debt Servicing', 
+                emoji: '💰',
+                amount: 200,
+                color: '#FCBAD3',
+                services: ['Interest on city debt', 'Long-term infrastructure bonds'],
+                impact: {
+                    high: 'Less borrowing capacity for future projects',
+                    low: 'Reduced flexibility, higher future taxes'
+                }
+            }
+        ];
+
+        let budgetAdjustments = {};
+        budgetCategories.forEach(cat => budgetAdjustments[cat.name] = 0);
+
+        const totalBudget = budgetCategories.reduce((sum, cat) => sum + cat.amount, 0);
+
+        // Event listeners
+        document.querySelectorAll('.option-button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const option = this.dataset.option;
+                const value = this.dataset.value;
+                
+                document.querySelectorAll(`[data-option="${option}"]`).forEach(b => {
+                    b.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                
+                profile[option] = value;
+                
+                if (option === 'housing') {
+                    updatePropertySlider();
+                }
+            });
+        });
+
+        document.getElementById('propertyValue').addEventListener('input', function() {
+            profile.propertyValue = parseInt(this.value);
+            updatePropertyValueDisplay();
+        });
+
+        function updatePropertySlider() {
+            const slider = document.getElementById('propertyValue');
+            const label = document.getElementById('propertyLabel');
+            
+            if (profile.housing === 'own') {
+                slider.min = 200000;
+                slider.max = 1500000;
+                slider.step = 50000;
+                slider.value = 500000;
+                profile.propertyValue = 500000;
+                label.textContent = 'Approximate Property Value';
+            } else {
+                slider.min = 800;
+                slider.max = 3500;
+                slider.step = 100;
+                slider.value = 1800;
+                profile.propertyValue = 1800;
+                label.textContent = 'Monthly Rent';
+            }
+            updatePropertyValueDisplay();
+        }
+
+        function updatePropertyValueDisplay() {
+            const display = document.getElementById('propertyValueDisplay');
+            const suffix = profile.housing === 'rent' ? '/month' : '';
+            display.textContent = `$${profile.propertyValue.toLocaleString()}${suffix}`;
+        }
+
+        document.getElementById('neighborhood').addEventListener('input', function() {
+            profile.neighborhood = this.value;
+        });
+
+        document.getElementById('householdSize').addEventListener('input', function() {
+            profile.householdSize = parseInt(this.value);
+        });
+
+        ['hasKids', 'hasSeniors', 'usesLibrary', 'usesRecCenter', 'usesParks'].forEach(id => {
+            document.getElementById(id).addEventListener('change', function() {
+                profile[id] = this.checked;
+            });
+        });
+
+        function calculateContribution() {
+            let propertyTax = 0;
+            
+            if (profile.housing === 'own') {
+                propertyTax = profile.propertyValue * 0.0115;
+            } else {
+                const estimatedRent = profile.propertyValue;
+                propertyTax = estimatedRent * 12 * 0.30;
+            }
+
+            let userFees = 0;
+            if (profile.transport === 'transit') userFees += 1200;
+            if (profile.usesRecCenter) userFees += 400;
+            if (profile.hasKids) userFees += 600;
+
+            return Math.round(propertyTax + userFees);
+        }
+
+        function goToStep(step) {
+            currentStep = step;
+            
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(s => {
+                s.classList.remove('active');
+            });
+            
+            // Show current step
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            // Update progress
+            document.querySelectorAll('.progress-bar').forEach((bar, index) => {
+                if (index < step) {
+                    bar.classList.add('active');
+                } else {
+                    bar.classList.remove('active');
+                }
+            });
+
+            document.querySelectorAll('.progress-label').forEach((label, index) => {
+                label.classList.remove('active', 'completed');
+                if (index + 1 === step) {
+                    label.classList.add('active');
+                } else if (index + 1 < step) {
+                    label.classList.add('completed');
+                }
+            });
+            
+            // Show/hide back button
+            document.getElementById('backButton').style.display = step > 1 ? 'block' : 'none';
+            
+            // Update content based on step
+            if (step === 2) updateStep2();
+            if (step === 3) updateStep3();
+            if (step === 4) updateStep4();
+            if (step === 5) updateStep5();
+            
+            window.scrollTo(0, 0);
+        }
+
+        function goBack() {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        function updateStep2() {
+            const contribution = calculateContribution();
+            document.getElementById('totalContribution').textContent = `$${contribution.toLocaleString()}`;
+            
+            let breakdown = '';
+            const propertyTax = profile.housing === 'own' ? 
+                Math.round(profile.propertyValue * 0.0115) : 
+                Math.round(profile.propertyValue * 12 * 0.30);
+            
+            breakdown += `
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #E0E0E0;">
+                    <span>${profile.housing === 'own' ? 'Property taxes' : 'Rent (includes property tax)'}</span>
+                    <strong>$${propertyTax.toLocaleString()}</strong>
+                </div>
+            `;
+            
+            if (profile.transport === 'transit') {
+                breakdown += `
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #E0E0E0;">
+                        <span>Transit pass</span>
+                        <strong>$1,200</strong>
+                    </div>
+                `;
+            }
+            
+            if (profile.usesRecCenter) {
+                breakdown += `
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #E0E0E0;">
+                        <span>Recreation programs</span>
+                        <strong>$400</strong>
+                    </div>
+                `;
+            }
+            
+            if (profile.hasKids) {
+                breakdown += `
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #E0E0E0;">
+                        <span>Youth programs</span>
+                        <strong>$600</strong>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('contributionBreakdown').innerHTML = breakdown;
+        }
+
+        function updateStep3() {
+            const contribution = calculateContribution();
+            let html = '';
+            
+            budgetCategories.forEach(cat => {
+                const userAmount = Math.round((cat.amount / totalBudget) * contribution);
+                const percentage = ((userAmount / contribution) * 100).toFixed(1);
+                
+                html += `
+                    <div class="breakdown-card" style="border-color: ${cat.color}30;">
+                        <div class="category-header">
+                            <div class="category-info">
+                                <span class="category-emoji">${cat.emoji}</span>
+                                <div>
+                                    <div style="font-size: 1.2rem; font-weight: 700; color: #2C3E50;">${cat.name}</div>
+                                    <div style="font-size: 0.9rem; color: #7F8C8D;">$${cat.amount}M city budget</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="category-amount" style="color: ${cat.color};">$${userAmount}</div>
+                                <div style="font-size: 0.85rem; color: #7F8C8D;">${percentage}% of your contribution</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #7F8C8D; margin-top: 0.75rem;">
+                            Funds: ${cat.services.join(' • ')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('budgetBreakdown').innerHTML = html;
+        }
+
+        function updateStep4() {
+            const contribution = calculateContribution();
+            const usage = [];
+            
+            if (profile.transport === 'transit') {
+                usage.push({ service: 'OC Transpo (daily commute)', cost: 2800, yourShare: Math.round((1100 / totalBudget) * contribution), subsidized: true });
+            } else if (profile.transport === 'drive') {
+                usage.push({ service: 'Roads & infrastructure', cost: 500, yourShare: Math.round((1100 / totalBudget) * contribution), subsidized: false });
+            }
+
+            if (profile.hasKids) {
+                usage.push({ service: 'Recreation programs & facilities', cost: 1200, yourShare: Math.round((595 / totalBudget) * contribution), subsidized: true });
+            }
+
+            if (profile.usesLibrary) {
+                usage.push({ service: 'Ottawa Public Library', cost: 400, yourShare: Math.round((65 / totalBudget) * contribution), subsidized: true });
+            }
+
+            usage.push({ service: 'Waste collection & recycling', cost: 250, yourShare: Math.round((130 / totalBudget) * contribution), subsidized: false });
+            usage.push({ service: 'Police & fire protection', cost: 400, yourShare: Math.round((620 / totalBudget) * contribution), subsidized: false });
+
+            const totalUsed = usage.reduce((sum, item) => sum + item.cost, 0);
+            const subsidyReceived = totalUsed - contribution;
+
+            let html = `
+                <div style="background: ${subsidyReceived > 0 ? '#D5F4E6' : '#FFE5E5'}; \
+                           border: 2px solid ${subsidyReceived > 0 ? '#27AE60' : '#E74C3C'}; \
+                           padding: 2rem; border-radius: 12px; margin-bottom: 2rem; text-align: center;">\
+                    <div style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #2C3E50;">\
+                        Services you use are valued at\
+                    </div>\
+                    <div style="font-size: 3rem; font-weight: 900; color: ${subsidyReceived > 0 ? '#27AE60' : '#E74C3C'};">\
+                        $${totalUsed.toLocaleString()}\
+                    </div>\
+                    ${subsidyReceived > 0 ? `\
+                        <div style="font-size: 1rem; color: #27AE60; margin-top: 0.5rem;">\
+                            You receive <strong>$${subsidyReceived.toLocaleString()}</strong> more in services than you pay!\
+                            <div style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.8;">\
+                                This is subsidized by other taxpayers and provincial/federal transfers\
+                            </div>\
+                        </div>` : `\
+                        <div style="font-size: 1rem; color: #E74C3C; margin-top: 0.5rem;">\
+                            You contribute <strong>$${Math.abs(subsidyReceived).toLocaleString()}</strong> more than you directly use\
+                            <div style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.8;">\
+                                This helps subsidize services for others and maintains infrastructure\
+                            </div>\
+                        </div>`}\
+                </div>\
+
+                <h3 style="font-size: 1.3rem; color: #2C3E50; margin-bottom: 1rem;">Services You Use Directly</h3>\
+            `;
+
+            usage.forEach(item => {
+                html += `\
+                    <div class="usage-card">\
+                        <div>\
+                            <div style="font-size: 1.1rem; font-weight: 600; color: #2C3E50; margin-bottom: 0.25rem;">\
+                                ${item.service}\
+                            </div>\
+                            <div style="font-size: 0.85rem; color: #7F8C8D;">\
+                                Your contribution: $${item.yourShare} • Actual value: $${item.cost}\
+                            </div>\
+                        </div>\
+                        ${item.subsidized ? `\
+                            <div class="subsidy-badge">\
+                                +$${item.cost - item.yourShare} subsidized\
+                            </div>` : ''}\
+                    </div>\
+                `;
+            });
+
+            document.getElementById('usageDisplay').innerHTML = html;
+        }
+
+        function updateStep5() {
+            updateTaxImpact();
+            renderBudgetSliders();
+        }
+
+        function updateTaxImpact() {
+            const contribution = calculateContribution();
+            const totalChange = Object.values(budgetAdjustments).reduce((sum, val) => sum + val, 0);
+            const percentChange = (totalChange / totalBudget) * 100;
+            const taxImpact = Math.round((percentChange / 100) * contribution);
+
+            const bgColor = totalChange === 0 ? '#F8F9FA' : totalChange > 0 ? '#FFE5E5' : '#D5F4E6';
+            const borderColor = totalChange === 0 ? '#E0E0E0' : totalChange > 0 ? '#E74C3C' : '#27AE60';
+            const textColor = totalChange > 0 ? '#E74C3C' : totalChange < 0 ? '#27AE60' : '#7F8C8D';
+
+            document.getElementById('taxImpactDisplay').innerHTML = `\
+                <div style="background: ${bgColor}; border: 2px solid ${borderColor};">\
+                    <div style="font-size: 1.1rem; color: #2C3E50; margin-bottom: 0.5rem;">\
+                        Budget Change: ${totalChange > 0 ? '+' : ''}${percentChange.toFixed(1)}%\
+                    </div>\
+                    <div style="font-size: 2.5rem; font-weight: 900; color: ${textColor};">\
+                        ${taxImpact > 0 ? '+' : ''}${taxImpact === 0 ? '$0' : `$${Math.abs(taxImpact)}`}\
+                    </div>\
+                    <div style="font-size: 1rem; color: #7F8C8D;">\
+                        ${taxImpact > 0 ? 'Tax increase' : taxImpact < 0 ? 'Tax decrease' : 'No change to'} your annual contribution\
+                    </div>\
+                </div>\
+            `;
+        }
+
+        function renderBudgetSliders() {
+            let html = '';
+            
+            budgetCategories.forEach(cat => {
+                const adjustment = budgetAdjustments[cat.name];
+                const newAmount = cat.amount + adjustment;
+                const percentChange = ((adjustment / cat.amount) * 100).toFixed(0);
+
+                html += `
+                    <div class="breakdown-card" style="border-color: ${cat.color}30; margin-bottom: 2rem;">\
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">\
+                            <div class="category-info">\
+                                <span class="category-emoji">${cat.emoji}</span>\
+                                <div>\
+                                    <div style="font-size: 1.2rem; font-weight: 700; color: #2C3E50;">${cat.name}</div>\
+                                    <div style="font-size: 0.85rem; color: #7F8C8D;">\
+                                        Current: $${cat.amount}M → New: $${newAmount}M\
+                                        ${adjustment !== 0 ? `<span style="color: ${adjustment > 0 ? '#E74C3C' : '#27AE60'}; font-weight: 700; margin-left: 0.5rem;">(${adjustment > 0 ? '+' : ''}${percentChange}%)</span>` : ''}\
+                                    </div>\
+                                </div>\
+                            </div>\
+                        </div>\
+                        <input type="range" \
+                               min="${-cat.amount * 0.3}" \
+                               max="${cat.amount * 0.5}" \
+                               step="10" \
+                               value="${adjustment}"\
+                               data-category="${cat.name}"\
+                               onchange="updateBudget('${cat.name}', this.value)"\
+                               style="width: 100%; margin-bottom: 1rem;">\
+                        ${adjustment !== 0 ? `\
+                            <div class="impact-box" style="background: ${adjustment > 0 ? '#D5F4E6' : '#FFE5E5'};">\
+                                <strong>Impact:</strong> ${adjustment > 0 ? cat.impact.low : cat.impact.high}\
+                            </div>` : ''}\
+                    </div>\
+                `;
+            });
+            
+            document.getElementById('budgetSliders').innerHTML = html;
+        }
+
+        function updateBudget(categoryName, value) {
+            budgetAdjustments[categoryName] = parseInt(value);
+            updateTaxImpact();
+            renderBudgetSliders();
+        }
+
+        function resetBudget() {
+            budgetCategories.forEach(cat => budgetAdjustments[cat.name] = 0);
+            updateTaxImpact();
+            renderBudgetSliders();
+        }
+
+        // Initialize
+        updatePropertyValueDisplay();
+    </script>
+</body>
+</html>
